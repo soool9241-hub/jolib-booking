@@ -11,13 +11,13 @@ export default function ProgressBar({ step, onBack }) {
             <div
               className={styles.dot}
               style={{
-                background: step > i + 1 ? '#FF6B35' : step === i + 1 ? '#FF6B35' : '#ddd',
+                background: step > i + 1 ? 'var(--accent)' : step === i + 1 ? 'var(--accent)' : '#ddd',
                 transform: step === i + 1 ? 'scale(1.2)' : 'scale(1)',
               }}
             >
               {step > i + 1 ? '✓' : i + 1}
             </div>
-            <span style={{ fontSize: 11, color: step >= i + 1 ? '#FF6B35' : '#bbb', fontWeight: step === i + 1 ? 700 : 400 }}>
+            <span style={{ fontSize: 11, color: step >= i + 1 ? 'var(--accent)' : '#bbb', fontWeight: step === i + 1 ? 700 : 400 }}>
               {l}
             </span>
           </div>

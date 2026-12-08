@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  background: linear-gradient(150deg, #FF6B35 0%, #FF8F5E 45%, #FFB347 100%);
+  background: linear-gradient(150deg, var(--accent) 0%, var(--accent-mid) 45%, var(--accent-2) 100%);
   padding: 56px 28px 48px;
   overflow: hidden;
   border-radius: 0 0 36px 36px;
@@ -68,6 +68,7 @@
   color: rgba(255, 255, 255, 0.92);
   font-size: 17px;
   margin: 0;
+  white-space: pre-line;
   line-height: 1.5;
 }
 
@@ -225,7 +226,7 @@
 .ctaBtn {
   width: 100%;
   padding: 18px 24px;
-  background: linear-gradient(135deg, #FF6B35, #FF8F5E);
+  background: linear-gradient(135deg, var(--accent), var(--accent-mid));
   color: #fff;
   border: none;
   border-radius: 16px;
@@ -423,7 +424,7 @@
 
 /* 체험 순서: 마지막 단계 강조 */
 .howCardHot {
-  border: 2px solid #FF6B35;
+  border: 2px solid var(--accent);
   background: #FFF6F1;
 }
 

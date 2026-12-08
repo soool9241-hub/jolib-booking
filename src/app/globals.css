@@ -1,3 +1,11 @@
+/* 행사(프로젝트)별 색상. 기본값은 조립공간 주황, 프로젝트 파일의 theme 값이 있으면 layout.js가 덮어쓴다 */
+:root {
+  --accent: #FF6B35;
+  --accent-mid: #FF8F5E;
+  --accent-2: #FFB347;
+  --bg: #FAF9F6;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -5,7 +13,7 @@
 }
 
 body {
-  background: #FAF9F6;
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -34,7 +42,7 @@ body {
   max-width: 440px;
   margin: 0 auto;
   min-height: 100vh;
-  background: #FAF9F6;
+  background: var(--bg);
 }
 
 /* PC(맥 등)에서 열면 가운데에 휴대폰 화면처럼 보이게 */

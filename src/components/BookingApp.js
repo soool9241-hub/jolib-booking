@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, EDGE_FUNCTION_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
-import { MAX_PERSONS, PT, PC, ADMIN_PW, BOOKING_OPEN, SNAPSHOT, PRE_BOOKED } from '@/lib/constants';
+import { MAX_PERSONS, PAYMENTS, unitPrice, ADMIN_PW, BOOKING_OPEN, SNAPSHOT, PRE_BOOKED } from '@/lib/constants';
 import { childrenToColumns, columnsToChildren } from '@/utils/helpers';
 
 import IntroStep from './steps/IntroStep';
@@ -19,7 +19,7 @@ export default function BookingApp() {
   const [step, setStep] = useState(0);
   const [selDate, setSelDate] = useState(null);
   const [selTime, setSelTime] = useState(null);
-  const [form, setForm] = useState({ name: '', phone: '', count: 1, payment: 'transfer', children: [{ name: '', gender: '', age: '' }] });
+  const [form, setForm] = useState({ name: '', phone: '', count: 1, payment: PAYMENTS[0], children: [{ name: '', gender: '', age: '' }] });
   const [bookings, setBookings] = useState([]);
   const [blocked, setBlocked] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +82,7 @@ export default function BookingApp() {
     const rem = getRem(selDate.key, selTime);
     if (form.count > rem) { alert('잔여 인원이 ' + rem + '명입니다.'); return; }
     setSubmitting(true);
-    const up = form.payment === 'transfer' ? PT : PC;
+    const up = unitPrice(form.payment, form.count);
     const tp = up * form.count;
     const { data, error } = await supabase.from('bookings').insert({
       name: form.name, phone: form.phone, count: form.count,
@@ -132,7 +132,7 @@ export default function BookingApp() {
   const startEdit = (b) => { setEditing(b); setEditF({ name: b.name, phone: b.phone, count: b.count, payment: b.payment, source: b.source || '' }); };
   const saveEdit = async () => {
     if (!editing) return;
-    const up = editF.payment === 'transfer' ? PT : PC;
+    const up = unitPrice(editF.payment, editF.count);
     const { error } = await supabase.from('bookings').update({
       name: editF.name, phone: editF.phone, count: editF.count,
       payment: editF.payment, total_price: up * editF.count, source: editF.source || null,

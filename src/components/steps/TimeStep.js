@@ -1,5 +1,5 @@
 import { MAX_PERSONS, BOOKING_OPEN } from '@/lib/constants';
-import { genSlots } from '@/utils/helpers';
+import { genSlots, slotRange } from '@/utils/helpers';
 import s from '../styles/TimeStep.module.css';
 
 export default function TimeStep({ selDate, isBlk, getRem, getShown, onSelect }) {
@@ -21,7 +21,7 @@ export default function TimeStep({ selDate, isBlk, getRem, getShown, onSelect })
             return (
               <button key={sl} className={`${s.timeSlot} ${s.closedSlot}`} disabled>
                 <div className={s.timeLabel}>{sl}</div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: full ? '#e53935' : n > 0 ? '#FF6B35' : '#bbb' }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: full ? '#e53935' : n > 0 ? 'var(--accent)' : '#bbb' }}>
                   {full ? '만석' : n + '/' + MAX_PERSONS + '명'}
                 </div>
               </button>
@@ -48,6 +48,7 @@ export default function TimeStep({ selDate, isBlk, getRem, getShown, onSelect })
               onClick={() => onSelect(sl)}
             >
               <div className={s.timeLabel}>{sl}</div>
+              {selDate.sessions?.[sl] && <div style={{ fontSize: 11, color: '#888', marginBottom: 2 }}>{selDate.sessions[sl]} · {slotRange(sl)}</div>}
               <div style={{ fontSize: 11, fontWeight: 600, color: full ? '#ccc' : rm <= 1 ? '#e53935' : '#4caf50' }}>
                 {blk ? '차단' : full ? '마감' : rm + '명 남음'}
               </div>

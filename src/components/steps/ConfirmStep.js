@@ -1,9 +1,9 @@
-import { PT, PC, BANK, INVITE } from '@/lib/constants';
-import { fmt } from '@/utils/helpers';
+import { BANK, INVITE, unitPrice } from '@/lib/constants';
+import { fmt, slotRange } from '@/utils/helpers';
 import s from '../styles/ConfirmStep.module.css';
 
 export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
-  const up = form.payment === 'transfer' ? PT : PC;
+  const up = unitPrice(form.payment, form.count);
   const tp = up * form.count;
 
   return (
@@ -24,7 +24,7 @@ export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
       <div className={s.card}>
         <div className={s.row}><span className={s.rowLabel}>📅 날짜</span><span className={s.rowValue}>{selDate.label}</span></div>
         <div className={s.divider} />
-        <div className={s.row}><span className={s.rowLabel}>⏰ 시간</span><span className={s.rowValue}>{selTime}</span></div>
+        <div className={s.row}><span className={s.rowLabel}>⏰ 시간</span><span className={s.rowValue}>{slotRange(selTime)}</span></div>
         <div className={s.divider} />
         <div className={s.row}><span className={s.rowLabel}>👤 예약자</span><span className={s.rowValue}>{form.name}</span></div>
         <div className={s.divider} />

@@ -1,4 +1,4 @@
-import { SLOT_MINUTES } from '@/lib/constants';
+import { SLOT_MINUTES, SESSION_MINUTES } from '@/lib/constants';
 
 // 시작시~종료시 전까지 step분 간격 슬롯 (예: 15, 20, 60 → 15:00 ~ 19:00)
 export function genSlots(sh, eh, step = SLOT_MINUTES) {
@@ -7,6 +7,14 @@ export function genSlots(sh, eh, step = SLOT_MINUTES) {
     s.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
   }
   return s;
+}
+
+// '16:00' → '16:00~17:20' (회차 진행 시간이 정해진 행사만)
+export function slotRange(sl, minutes = SESSION_MINUTES) {
+  if (!minutes) return sl;
+  const [h, m] = sl.split(':').map(Number);
+  const e = h * 60 + m + minutes;
+  return sl + '~' + String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0');
 }
 
 export function fmt(n) {

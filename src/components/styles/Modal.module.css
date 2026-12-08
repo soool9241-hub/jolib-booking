@@ -52,7 +52,7 @@
 .okBtn {
   flex: 1;
   padding: 14px;
-  background: #FF6B35;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -127,7 +127,7 @@
 }
 
 .payBtnActive {
-  border-color: #FF6B35;
+  border-color: var(--accent);
   background: #FFF5F0;
-  color: #FF6B35;
+  color: var(--accent);
 }

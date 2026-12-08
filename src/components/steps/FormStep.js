@@ -1,9 +1,10 @@
-import { MAX_PERSONS, PT, PC } from '@/lib/constants';
-import { fmt, fmtPhone } from '@/utils/helpers';
+import { MAX_PERSONS, PT, PC, PAYMENTS, GROUP_PRICE, BANK, unitPrice } from '@/lib/constants';
+import { fmt, fmtPhone, slotRange } from '@/utils/helpers';
 import s from '../styles/FormStep.module.css';
 
 export default function FormStep({ selDate, selTime, form, setForm, maxC, submitting, onReserve }) {
-  const up = form.payment === 'transfer' ? PT : PC;
+  const up = unitPrice(form.payment, form.count);
+  const grouped = GROUP_PRICE && form.count >= GROUP_PRICE.size;
   const tp = up * form.count;
   const valid = form.name && form.phone && form.children.every(c => c.name && c.gender && c.age);
 
@@ -13,7 +14,7 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
 
       <div className={s.tags}>
         <span className={s.tag}>{selDate.label}</span>
-        <span className={s.tag}>{selTime}</span>
+        <span className={s.tag}>{slotRange(selTime)}</span>
         <span className={`${s.tag} ${s.tagGreen}`}>잔여 {maxC}명</span>
       </div>
 
@@ -82,31 +83,47 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
         </div>
       </div>
 
-      <div className={s.formGroup}>
-        <label className={s.label}>결제 방식</label>
-        <div className={s.payGrid}>
-          <button
-            className={`${s.payCard} ${form.payment === 'transfer' ? s.payCardActiveGreen : ''}`}
-            onClick={() => setForm({ ...form, payment: 'transfer' })}
-            style={{ position: 'relative' }}
-          >
-            <div className={s.recBadge}>추천</div>
-            <div style={{ fontSize: 28, marginBottom: 6 }}>💰</div>
-            <div style={{ fontSize: 13, color: '#666', marginBottom: 4 }}>사전예약</div>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>1인 {fmt(PT)}</div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#e53935', marginTop: 4 }}>1,000원 할인</div>
-          </button>
-          <button
-            className={`${s.payCard} ${form.payment === 'card' ? s.payCardActiveOrange : ''}`}
-            style={{ opacity: form.payment === 'card' ? 0.8 : 0.45 }}
-            onClick={() => setForm({ ...form, payment: 'card' })}
-          >
-            <div style={{ fontSize: 28, marginBottom: 6 }}>💳</div>
-            <div style={{ fontSize: 13, color: '#aaa', marginBottom: 4 }}>현장 카드결제</div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#aaa' }}>1인 {fmt(PC)}</div>
-          </button>
+      {PAYMENTS.length > 1 ? (
+        <div className={s.formGroup}>
+          <label className={s.label}>결제 방식</label>
+          <div className={s.payGrid}>
+            <button
+              className={`${s.payCard} ${form.payment === 'transfer' ? s.payCardActiveGreen : ''}`}
+              onClick={() => setForm({ ...form, payment: 'transfer' })}
+              style={{ position: 'relative' }}
+            >
+              <div className={s.recBadge}>추천</div>
+              <div style={{ fontSize: 28, marginBottom: 6 }}>💰</div>
+              <div style={{ fontSize: 13, color: '#666', marginBottom: 4 }}>사전예약</div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>1인 {fmt(PT)}</div>
+              {PC > PT && <div style={{ fontSize: 11, fontWeight: 700, color: '#e53935', marginTop: 4 }}>{fmt(PC - PT)} 할인</div>}
+            </button>
+            <button
+              className={`${s.payCard} ${form.payment === 'card' ? s.payCardActiveOrange : ''}`}
+              style={{ opacity: form.payment === 'card' ? 0.8 : 0.45 }}
+              onClick={() => setForm({ ...form, payment: 'card' })}
+            >
+              <div style={{ fontSize: 28, marginBottom: 6 }}>💳</div>
+              <div style={{ fontSize: 13, color: '#aaa', marginBottom: 4 }}>현장 카드결제</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#aaa' }}>1인 {fmt(PC)}</div>
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className={s.formGroup}>
+          <label className={s.label}>참가비 안내</label>
+          <div className={s.payInfo}>
+            <div>💰 사전 계좌이체 · 1인 <strong>{fmt(PT)}</strong></div>
+            {GROUP_PRICE && (
+              <div className={grouped ? s.groupOn : s.groupOff}>
+                👫 친구 {GROUP_PRICE.size}명 함께 신청 시 1인 <strong>{fmt(GROUP_PRICE.price)}</strong>
+                {grouped ? ' 적용!' : ` (지금 ${form.count}명)`}
+              </div>
+            )}
+            <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>입금 계좌: {BANK}</div>
+          </div>
+        </div>
+      )}
 
       <div className={s.priceSum}>
         <div className={s.priceLine}>
@@ -114,7 +131,7 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
         </div>
         <div className={s.priceTotal}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>총 결제 금액</span>
-          <span style={{ fontSize: 22, fontWeight: 900, color: '#FF6B35' }}>{fmt(tp)}</span>
+          <span style={{ fontSize: 22, fontWeight: 900, color: 'var(--accent)' }}>{fmt(tp)}</span>
         </div>
       </div>
 
@@ -124,7 +141,7 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
         disabled={!valid || submitting}
         onClick={onReserve}
       >
-        {submitting ? '처리 중...' : '사전예약하고 할인받기 →'}
+        {submitting ? '처리 중...' : PAYMENTS.length > 1 ? '사전예약하고 할인받기 →' : '예약하기 →'}
       </button>
     </div>
   );

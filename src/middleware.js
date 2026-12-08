@@ -44,6 +44,7 @@ export function middleware(req) {
   });
 }
 
+// 이미지 최적화(_next/image)는 서버가 쿠키 없이 원본 사진을 다시 읽어 오므로, 정적 파일(사진 등)은 막지 않는다
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|projects/|.*\.(?:jpg|jpeg|png|webp|gif|svg|ico)$).*)'],
 };

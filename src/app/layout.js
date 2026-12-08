@@ -43,6 +43,12 @@ export const metadata = {
   },
 };
 
+// 행사별 색상: 프로젝트 파일의 theme 값을 CSS 변수로 넘긴다 (없으면 globals.css 기본 주황)
+const T = CURRENT.theme || {};
+const THEME_VARS = Object.fromEntries(Object.entries({
+  '--accent': T.accent, '--accent-mid': T.accentMid, '--accent-2': T.accent2, '--bg': T.bg,
+}).filter(([, v]) => v));
+
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -52,7 +58,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ko" className={`${notoSansKR.variable} ${bagelFatOne.variable}`}>
+    <html lang="ko" className={`${notoSansKR.variable} ${bagelFatOne.variable}`} style={THEME_VARS}>
       <body style={{ fontFamily: 'var(--font-noto-sans-kr), sans-serif' }}>
         {children}
       </body>

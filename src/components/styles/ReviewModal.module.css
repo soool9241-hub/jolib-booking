@@ -69,7 +69,7 @@
 .photoEmpty {
   font-size: 15px;
   font-weight: 700;
-  color: #FF6B35;
+  color: var(--accent);
   text-align: center;
   line-height: 2;
 }
@@ -181,9 +181,9 @@
 }
 
 .kidsBtnOn {
-  border-color: #FF6B35;
+  border-color: var(--accent);
   background: #FFF6F1;
-  color: #FF6B35;
+  color: var(--accent);
 }
 
 .childCard {
@@ -197,7 +197,7 @@
 .childNum {
   font-size: 13px;
   font-weight: 800;
-  color: #FF6B35;
+  color: var(--accent);
   margin-bottom: 8px;
 }
 

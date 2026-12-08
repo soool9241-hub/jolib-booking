@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import Image from 'next/image';
-import { BOOKING_OPEN, INTRO, INVITE, PT } from '@/lib/constants';
+import { BOOKING_OPEN, INTRO, INVITE, FROM_PRICE } from '@/lib/constants';
 import { fmt } from '@/utils/helpers';
 import ReviewModal from '../ui/ReviewModal';
 import Slider from '../ui/Slider';
 import s from '../styles/IntroStep.module.css';
 
-const BADGE_COLORS = ['#FFB347', '#FF6B35', '#4caf50', '#9C6ADE', '#E91E63'];
+const BADGE_COLORS = ['var(--accent-2)', 'var(--accent)', '#4caf50', '#9C6ADE', '#E91E63'];
 
 export default function IntroStep({ onStart, onAdminClick }) {
   const [showReview, setShowReview] = useState(false);
@@ -149,7 +149,7 @@ export default function IntroStep({ onStart, onAdminClick }) {
 
       <div className={s.ctaSection}>
         <button className={s.ctaBtn} onClick={onStart}>체험 예약하기 →</button>
-        {BOOKING_OPEN && <div className={s.ctaSub}>체험비 1인 {fmt(PT)}부터</div>}
+        {BOOKING_OPEN && <div className={s.ctaSub}>{INTRO.priceNote || <>체험비 1인 {fmt(FROM_PRICE)}부터</>}</div>}
       </div>
 
       {INVITE && (
