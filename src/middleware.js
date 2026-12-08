@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 // 점검 모드: true면 모든 방문자에게 점검 안내만 보여준다. 다시 열 때 false로 바꾸고 배포
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 // 운영자는 /?pass=9241 로 한 번 들어오면 쿠키가 남아서 점검 중에도 사이트를 볼 수 있다
 const PASS = '9241';
 const COOKIE = 'jolib_pass';
