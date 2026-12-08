@@ -23,14 +23,14 @@ const DESC = (OPEN && CURRENT.ogDescription) || '🧩 끼우고 · 쌓고 · 만
 const OG_IMAGE = (OPEN && CURRENT.ogImage) || '/og-image.jpg';
 
 export const metadata = {
-  metadataBase: new URL('https://jolib-booking.vercel.app'),
+  metadataBase: new URL('https://jorib.vercel.app'),
   title: TITLE,
   description: DESC,
   openGraph: {
     type: 'website',
     title: TITLE,
     description: DESC,
-    url: 'https://jolib-booking.vercel.app',
+    url: 'https://jorib.vercel.app',
     siteName: '조립공간 체험 예약',
     locale: 'ko_KR',
     images: [{ url: OG_IMAGE }],
