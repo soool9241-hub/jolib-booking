@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
 import { PROJECTS } from '@/projects';
 import MediaViewer from './MediaViewer';
 import s from '../styles/PublicReviews.module.css';
-
-const publicUrl = (path) => supabase.storage.from('reviews').getPublicUrl(path).data.publicUrl;
 
 // 김민정 → 김*정, 민준 → 민*
 export function maskName(name = '') {
@@ -27,19 +24,13 @@ export default function PublicReviews({ rows }) {
   const [broken, setBroken] = useState(() => new Set());
   if (!rows?.length) return null;
 
-  // 사진 공개를 켠 후기의 사진만 모은다. 같이 올린 형제는 같은 사진이라 한 번만
-  const seen = new Set();
+  // 공개 사진(얼굴 가린 사본)을 한 줄로 모아서 누르면 전체 화면으로 넘겨 본다
   const gallery = [];
   const photoOf = {};
   rows.forEach(r => {
-    if (!r.photo_public) return;
-    const imgs = (r.media?.length ? r.media : (r.photo_path ? [{ path: r.photo_path, type: 'image' }] : []))
-      .filter(m => m.type === 'image');
-    const key = r.submission_id || r.id;
-    if (!imgs.length || seen.has(key)) return;
-    seen.add(key);
+    if (!r.photos?.length) return;
     photoOf[r.id] = gallery.length;
-    imgs.forEach(m => gallery.push({ src: publicUrl(m.path), type: 'image', caption: `${maskName(r.child_name)} 어린이 · ${projectLabel(r.project_id)}` }));
+    r.photos.forEach(src => gallery.push({ src, type: 'image', caption: `${maskName(r.child_name)} 어린이 · ${projectLabel(r.project_id)}` }));
   });
 
   return (
@@ -54,6 +45,7 @@ export default function PublicReviews({ rows }) {
               <button type="button" className={s.photo} onClick={() => setView(photoOf[r.id])} aria-label="사진 크게 보기">
                 <img src={gallery[photoOf[r.id]].src} alt="체험 후기 사진" loading="lazy"
                   onError={() => setBroken(b => new Set(b).add(r.id))} />
+                {r.photos.length > 1 && <span className={s.more}>📷 {r.photos.length}</span>}
               </button>
             )}
             <div className={s.project}>📍 {projectLabel(r.project_id)}</div>

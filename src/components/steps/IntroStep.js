@@ -18,9 +18,9 @@ export default function IntroStep({ onStart, onAdminClick }) {
   const [reviews, setReviews] = useState([]);
   useEffect(() => {
     supabase.from('reviews')
-      .select('id, created_at, project_id, submission_id, child_name, comment, media, photo_path')
+      .select('id, created_at, project_id, child_name, comment')
       .in('id', PUBLIC_REVIEWS.text).order('created_at', { ascending: false })
-      .then(({ data }) => setReviews((data || []).map(r => ({ ...r, photo_public: PUBLIC_REVIEWS.photo.includes(r.id) }))));
+      .then(({ data }) => setReviews((data || []).map(r => ({ ...r, photos: PUBLIC_REVIEWS.photos[r.id] || [] }))));
   }, []);
   return (
     <div>

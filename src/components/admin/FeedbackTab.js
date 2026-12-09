@@ -40,7 +40,7 @@ export default function FeedbackTab({ project }) {
   const markBroken = (path) => setBroken(b => new Set(b).add(path));
 
   const isText = (r) => PUBLIC_REVIEWS.text.includes(r.id);
-  const isPhoto = (r) => PUBLIC_REVIEWS.photo.includes(r.id);
+  const isPhoto = (r) => !!PUBLIC_REVIEWS.photos[r.id];
   const publicCount = rows.filter(isText).length;
 
   const copyAll = async () => {
