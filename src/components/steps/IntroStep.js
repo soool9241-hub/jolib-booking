@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PUBLIC_REVIEWS } from '@/projects/public-reviews';
 import Image from 'next/image';
 import { BOOKING_OPEN, INTRO, INVITE, FROM_PRICE } from '@/lib/constants';
 import { fmt } from '@/utils/helpers';
@@ -13,13 +14,13 @@ const BADGE_COLORS = ['var(--accent-2)', 'var(--accent)', '#4caf50', '#9C6ADE', 
 
 export default function IntroStep({ onStart, onAdminClick }) {
   const [showReview, setShowReview] = useState(false);
-  // 관리자가 '공개'로 켠 지난 체험 후기 (모든 행사 것을 최신순으로)
+  // 공개로 고른 지난 체험 후기 (모든 행사 것을 최신순으로, 목록은 src/projects/public-reviews.js)
   const [reviews, setReviews] = useState([]);
   useEffect(() => {
     supabase.from('reviews')
-      .select('id, created_at, project_id, submission_id, child_name, comment, media, photo_path, photo_public')
-      .eq('is_public', true).order('created_at', { ascending: false })
-      .then(({ data }) => setReviews(data || []));
+      .select('id, created_at, project_id, submission_id, child_name, comment, media, photo_path')
+      .in('id', PUBLIC_REVIEWS.text).order('created_at', { ascending: false })
+      .then(({ data }) => setReviews((data || []).map(r => ({ ...r, photo_public: PUBLIC_REVIEWS.photo.includes(r.id) }))));
   }, []);
   return (
     <div>

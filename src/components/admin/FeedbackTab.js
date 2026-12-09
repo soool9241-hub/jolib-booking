@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import MediaViewer from '../ui/MediaViewer';
+import { PUBLIC_REVIEWS } from '@/projects/public-reviews';
 import s from '../styles/AdminPanel.module.css';
 
 const publicUrl = (path) => supabase.storage.from('reviews').getPublicUrl(path).data.publicUrl;
@@ -38,17 +39,9 @@ export default function FeedbackTab({ project }) {
   }));
   const markBroken = (path) => setBroken(b => new Set(b).add(path));
 
-  // 손님 화면 '지난 체험 후기'에 보일지 정한다 (글 / 사진 따로)
-  const togglePublic = async (r, key) => {
-    const next = !r[key];
-    const patch = { [key]: next };
-    if (key === 'photo_public' && next) patch.is_public = true; // 사진만 공개는 없으니 글도 같이 켠다
-    if (key === 'is_public' && !next) patch.photo_public = false;
-    const { error } = await supabase.from('reviews').update(patch).eq('id', r.id);
-    if (error) { alert('변경 실패: ' + error.message); return; }
-    setRows(rs => rs.map(x => (x.id === r.id ? { ...x, ...patch } : x)));
-  };
-  const publicCount = rows.filter(r => r.is_public).length;
+  const isText = (r) => PUBLIC_REVIEWS.text.includes(r.id);
+  const isPhoto = (r) => PUBLIC_REVIEWS.photo.includes(r.id);
+  const publicCount = rows.filter(isText).length;
 
   const copyAll = async () => {
     const text = rows.map(r => `"${r.comment}" - ${r.child_name}`).join('\n\n');
@@ -79,15 +72,12 @@ export default function FeedbackTab({ project }) {
           <div key={r.id} className={s.fbCard}>
             <div className={s.fbComment}>“{r.comment}”</div>
             <div className={s.fbPublic}>
-              <button type="button" className={`${s.fbToggle} ${r.is_public ? s.fbToggleOn : ''}`} onClick={() => togglePublic(r, 'is_public')}>
-                🌐 글 공개 {r.is_public ? 'ON' : 'OFF'}
-              </button>
+              <span className={`${s.fbToggle} ${isText(r) ? s.fbToggleOn : ''}`}>🌐 글 {isText(r) ? '공개 중' : '비공개'}</span>
               {media.some(m => m.type === 'image') && (
-                <button type="button" className={`${s.fbToggle} ${r.photo_public ? s.fbToggleOn : ''}`} onClick={() => togglePublic(r, 'photo_public')}>
-                  📷 사진 공개 {r.photo_public ? 'ON' : 'OFF'}
-                </button>
+                <span className={`${s.fbToggle} ${isPhoto(r) ? s.fbToggleOn : ''}`}>📷 사진 {isPhoto(r) ? '공개 중' : '비공개'}</span>
               )}
               {r.consent && <span className={s.fbConsent}>✅ 홍보 동의</span>}
+              <span className={s.fbConsent} style={{ color: '#bbb' }}>#{r.id}</span>
             </div>
             <div className={s.fbMeta}>
               <span className={s.fbName}>{r.child_name}</span>

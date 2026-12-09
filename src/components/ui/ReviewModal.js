@@ -82,7 +82,7 @@ export default function ReviewModal({ invite, onClose }) {
       setSending('저장하는 중...');
       // 아이 1명 = 1행, 같은 submission_id·사진·영상으로 묶인다
       const firstImage = uploaded.find(u => u.type === 'image');
-      const { error } = await supabase.from('reviews').insert(children.map(c => ({
+      const rowsOf = (withConsent) => children.map(c => ({
         project_id: CURRENT.id,
         submission_id: submissionId,
         child_name: c.name.trim(),
@@ -90,8 +90,11 @@ export default function ReviewModal({ invite, onClose }) {
         comment: c.comment.trim(),
         photo_path: (firstImage || uploaded[0]).path,
         media: uploaded,
-        consent,
-      })));
+        ...(withConsent ? { consent } : {}),
+      }));
+      let { error } = await supabase.from('reviews').insert(rowsOf(true));
+      // DB에 consent 칸이 아직 없으면 동의 여부 없이 저장한다
+      if (error && ['PGRST204', '42703'].includes(error.code)) ({ error } = await supabase.from('reviews').insert(rowsOf(false)));
       if (error) throw error;
       setDone(true);
       // 저장이 끝나면 바로 당근 프로필로 이동해서 쿠폰을 받게 한다
