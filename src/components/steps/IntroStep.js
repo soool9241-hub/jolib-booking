@@ -19,8 +19,16 @@ export default function IntroStep({ onStart, onAdminClick }) {
   useEffect(() => {
     supabase.from('reviews')
       .select('id, created_at, project_id, child_name, comment')
-      .in('id', PUBLIC_REVIEWS.text).order('created_at', { ascending: false })
-      .then(({ data }) => setReviews((data || []).map(r => ({ ...r, photos: PUBLIC_REVIEWS.photos[r.id] || [] }))));
+      .or(`id.in.(${PUBLIC_REVIEWS.text.join(',')}),created_at.gt."${PUBLIC_REVIEWS.autoAfter}"`)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        const P = PUBLIC_REVIEWS;
+        const newSince = Date.now() - P.newDays * 864e5;
+        setReviews((data || [])
+          // 골라 둔 후기 + 새로 들어온 후기(너무 짧거나 숨긴 것 제외)
+          .filter(r => P.text.includes(r.id) || (!P.hidden.includes(r.id) && (r.comment || '').trim().length >= P.minLength))
+          .map(r => ({ ...r, photos: P.photos[r.id] || [], isNew: new Date(r.created_at).getTime() > newSince })));
+      });
   }, []);
   return (
     <div>

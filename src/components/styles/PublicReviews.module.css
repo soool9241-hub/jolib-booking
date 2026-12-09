@@ -27,7 +27,7 @@
   gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 4px 20px 8px;
+  padding: 14px 20px 8px;
   scrollbar-width: none;
 }
 .track::-webkit-scrollbar {
@@ -113,4 +113,40 @@
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 10px;
+}
+
+/* 새 후기 */
+.card {
+  position: relative;
+}
+.cardNew {
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.newBadge {
+  position: absolute;
+  top: -8px;
+  left: 14px;
+  z-index: 2;
+  background: #e53935;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  animation: newPulse 1.6s ease-in-out infinite;
+}
+@keyframes newPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.hot {
+  color: #e53935;
+}
+.newLine {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e53935;
+  margin: -6px 0 10px;
 }
