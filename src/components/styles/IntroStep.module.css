@@ -58,6 +58,7 @@
   font-family: var(--font-noto-sans-kr), sans-serif;
   color: #fff;
   font-size: 40px;
+  word-break: keep-all;
   font-weight: 900;
   margin: 0 0 12px;
   letter-spacing: -1px;
@@ -143,6 +144,7 @@
 }
 
 .howTitle {
+  word-break: keep-all;
   font-size: 19px;
   font-weight: 800;
   margin-bottom: 6px;

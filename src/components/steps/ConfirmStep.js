@@ -1,10 +1,9 @@
-import { BANK, INVITE, unitPrice } from '@/lib/constants';
+import { BANK, INVITE, priceOf } from '@/lib/constants';
 import { fmt, slotRange } from '@/utils/helpers';
 import s from '../styles/ConfirmStep.module.css';
 
 export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
-  const up = unitPrice(form.payment, form.count);
-  const tp = up * form.count;
+  const { unit: up, free, paid, total: tp } = priceOf(form.payment, form.count);
 
   return (
     <div className={s.wrapper}>
@@ -41,7 +40,7 @@ export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
         </div>
         <div className={s.divider} />
         <div className={s.row}><span className={s.rowLabel}>💰 금액</span><span className={s.rowValue}>{fmt(tp)}</span></div>
-        <div style={{ textAlign: 'right', fontSize: 12, color: '#999', paddingTop: 4 }}>1인 {fmt(up)} × {form.count}명</div>
+        <div style={{ textAlign: 'right', fontSize: 12, color: '#999', paddingTop: 4 }}>1인 {fmt(up)} × {paid}명{free > 0 ? ` (${free}명 무료)` : ''}</div>
       </div>
 
       {form.payment === 'transfer' && (

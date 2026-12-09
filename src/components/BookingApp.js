@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, EDGE_FUNCTION_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
-import { MAX_PERSONS, PAYMENTS, unitPrice, ADMIN_PW, BOOKING_OPEN, SNAPSHOT, PRE_BOOKED } from '@/lib/constants';
+import { MAX_PERSONS, PAYMENTS, priceOf, ADMIN_PW, BOOKING_OPEN, SNAPSHOT, PRE_BOOKED } from '@/lib/constants';
 import { childrenToColumns, columnsToChildren } from '@/utils/helpers';
 
 import IntroStep from './steps/IntroStep';
@@ -82,8 +82,7 @@ export default function BookingApp() {
     const rem = getRem(selDate.key, selTime);
     if (form.count > rem) { alert('잔여 인원이 ' + rem + '명입니다.'); return; }
     setSubmitting(true);
-    const up = unitPrice(form.payment, form.count);
-    const tp = up * form.count;
+    const tp = priceOf(form.payment, form.count).total;
     const { data, error } = await supabase.from('bookings').insert({
       name: form.name, phone: form.phone, count: form.count,
       payment: form.payment, date: selDate.key, time: selTime,
@@ -132,10 +131,10 @@ export default function BookingApp() {
   const startEdit = (b) => { setEditing(b); setEditF({ name: b.name, phone: b.phone, count: b.count, payment: b.payment, source: b.source || '' }); };
   const saveEdit = async () => {
     if (!editing) return;
-    const up = unitPrice(editF.payment, editF.count);
+    const tp = priceOf(editF.payment, editF.count).total;
     const { error } = await supabase.from('bookings').update({
       name: editF.name, phone: editF.phone, count: editF.count,
-      payment: editF.payment, total_price: up * editF.count, source: editF.source || null,
+      payment: editF.payment, total_price: tp, source: editF.source || null,
     }).eq('id', editing.id);
     if (error) { alert('수정 실패: ' + error.message); return; }
     await loadData(); setEditing(null);

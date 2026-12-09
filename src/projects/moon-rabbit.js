@@ -4,6 +4,7 @@
 export const moonRabbit = {
   id: 'moon-rabbit',
   name: '달토끼집 만들기',
+  reviewLabel: '달토끼집 만들기',
   event: '완주 정월대보름 한마당 2026',
   place: '완주 둔산공원',
   status: 'closed', // 'open' | 'closed'

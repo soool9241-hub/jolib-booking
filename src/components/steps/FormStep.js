@@ -1,11 +1,10 @@
-import { MAX_PERSONS, PT, PC, PAYMENTS, GROUP_PRICE, BANK, unitPrice } from '@/lib/constants';
+import { MAX_PERSONS, PT, PC, PAYMENTS, GROUP_PRICE, FREE_EVERY, UNIT_LABEL, BANK, priceOf } from '@/lib/constants';
 import { fmt, fmtPhone, slotRange } from '@/utils/helpers';
 import s from '../styles/FormStep.module.css';
 
 export default function FormStep({ selDate, selTime, form, setForm, maxC, submitting, onReserve }) {
-  const up = unitPrice(form.payment, form.count);
+  const { unit: up, free, paid, total: tp } = priceOf(form.payment, form.count);
   const grouped = GROUP_PRICE && form.count >= GROUP_PRICE.size;
-  const tp = up * form.count;
   const valid = form.name && form.phone && form.children.every(c => c.name && c.gender && c.age);
 
   return (
@@ -113,11 +112,17 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
         <div className={s.formGroup}>
           <label className={s.label}>참가비 안내</label>
           <div className={s.payInfo}>
-            <div>💰 사전 계좌이체 · 1인 <strong>{fmt(PT)}</strong></div>
+            <div>💰 사전 계좌이체 · {UNIT_LABEL} <strong>{fmt(PT)}</strong></div>
             {GROUP_PRICE && (
               <div className={grouped ? s.groupOn : s.groupOff}>
                 👫 친구 {GROUP_PRICE.size}명 함께 신청 시 1인 <strong>{fmt(GROUP_PRICE.price)}</strong>
                 {grouped ? ' 적용!' : ` (지금 ${form.count}명)`}
+              </div>
+            )}
+            {FREE_EVERY && (
+              <div className={free > 0 ? s.groupOn : s.groupOff}>
+                🎁 어린이 {FREE_EVERY}명 신청 시 {FREE_EVERY - 1}명분만 결제
+                {free > 0 ? ` · ${free}명 무료 적용!` : ` (지금 ${form.count}명)`}
               </div>
             )}
             <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>입금 계좌: {BANK}</div>
@@ -127,7 +132,7 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
 
       <div className={s.priceSum}>
         <div className={s.priceLine}>
-          <span style={{ fontSize: 13, color: '#888' }}>1인 {fmt(up)} × {form.count}명</span>
+          <span style={{ fontSize: 13, color: '#888' }}>1인 {fmt(up)} × {paid}명{free > 0 ? ` (${free}명 무료)` : ''}</span>
         </div>
         <div className={s.priceTotal}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>총 결제 금액</span>

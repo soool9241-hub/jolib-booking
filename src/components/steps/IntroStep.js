@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import Image from 'next/image';
 import { BOOKING_OPEN, INTRO, INVITE, FROM_PRICE } from '@/lib/constants';
 import { fmt } from '@/utils/helpers';
 import ReviewModal from '../ui/ReviewModal';
+import PublicReviews from '../ui/PublicReviews';
+import rv from '../styles/PublicReviews.module.css';
 import Slider from '../ui/Slider';
 import s from '../styles/IntroStep.module.css';
 
@@ -10,6 +13,14 @@ const BADGE_COLORS = ['var(--accent-2)', 'var(--accent)', '#4caf50', '#9C6ADE', 
 
 export default function IntroStep({ onStart, onAdminClick }) {
   const [showReview, setShowReview] = useState(false);
+  // 관리자가 '공개'로 켠 지난 체험 후기 (모든 행사 것을 최신순으로)
+  const [reviews, setReviews] = useState([]);
+  useEffect(() => {
+    supabase.from('reviews')
+      .select('id, created_at, project_id, submission_id, child_name, comment, media, photo_path, photo_public')
+      .eq('is_public', true).order('created_at', { ascending: false })
+      .then(({ data }) => setReviews(data || []));
+  }, []);
   return (
     <div>
       {showReview && <ReviewModal invite={INVITE} onClose={() => setShowReview(false)} />}
@@ -21,6 +32,12 @@ export default function IntroStep({ onStart, onAdminClick }) {
           <div className={s.festTag}>{INTRO.tag}</div>
           <h1 className={s.heroTitle}>{INTRO.title}</h1>
           <p className={s.heroSub}>{INTRO.sub}</p>
+          {reviews.length > 0 && (
+            <button type="button" className={rv.heroBadge}
+              onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}>
+              ⭐ 지난 체험 후기 {reviews.length}개 보기
+            </button>
+          )}
         </div>
       </div>
 
@@ -146,6 +163,8 @@ export default function IntroStep({ onStart, onAdminClick }) {
           <div className={s.noticeText}>{INTRO.notice}</div>
         </div>
       )}
+
+      <PublicReviews rows={reviews} />
 
       <div className={s.ctaSection}>
         <button className={s.ctaBtn} onClick={onStart}>체험 예약하기 →</button>

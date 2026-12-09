@@ -38,6 +38,18 @@ export default function FeedbackTab({ project }) {
   }));
   const markBroken = (path) => setBroken(b => new Set(b).add(path));
 
+  // 손님 화면 '지난 체험 후기'에 보일지 정한다 (글 / 사진 따로)
+  const togglePublic = async (r, key) => {
+    const next = !r[key];
+    const patch = { [key]: next };
+    if (key === 'photo_public' && next) patch.is_public = true; // 사진만 공개는 없으니 글도 같이 켠다
+    if (key === 'is_public' && !next) patch.photo_public = false;
+    const { error } = await supabase.from('reviews').update(patch).eq('id', r.id);
+    if (error) { alert('변경 실패: ' + error.message); return; }
+    setRows(rs => rs.map(x => (x.id === r.id ? { ...x, ...patch } : x)));
+  };
+  const publicCount = rows.filter(r => r.is_public).length;
+
   const copyAll = async () => {
     const text = rows.map(r => `"${r.comment}" - ${r.child_name}`).join('\n\n');
     try {
@@ -54,7 +66,7 @@ export default function FeedbackTab({ project }) {
       {view !== null && gallery.length > 0 && (
         <MediaViewer items={gallery} start={Math.min(view, gallery.length - 1)} onClose={() => setView(null)} />
       )}
-      <div className={s.preNote}>💬 후기 {rows.length}개 · {families}가족</div>
+      <div className={s.preNote}>💬 후기 {rows.length}개 · {families}가족 · 손님 화면 공개 {publicCount}개{'\n'}🌐 글 공개를 켜면 예약 첫 화면 '지난 체험 후기'에 보여요 (이름은 김*정처럼 가려져요). 📷 사진은 따로 켜야 보여요.</div>
       {rows.length > 0 && (
         <button className={s.refreshBtn} onClick={copyAll}>
           {copied ? '✅ 복사했어요' : '📋 후기 전체 복사 (홍보글용)'}
@@ -66,6 +78,17 @@ export default function FeedbackTab({ project }) {
         return (
           <div key={r.id} className={s.fbCard}>
             <div className={s.fbComment}>“{r.comment}”</div>
+            <div className={s.fbPublic}>
+              <button type="button" className={`${s.fbToggle} ${r.is_public ? s.fbToggleOn : ''}`} onClick={() => togglePublic(r, 'is_public')}>
+                🌐 글 공개 {r.is_public ? 'ON' : 'OFF'}
+              </button>
+              {media.some(m => m.type === 'image') && (
+                <button type="button" className={`${s.fbToggle} ${r.photo_public ? s.fbToggleOn : ''}`} onClick={() => togglePublic(r, 'photo_public')}>
+                  📷 사진 공개 {r.photo_public ? 'ON' : 'OFF'}
+                </button>
+              )}
+              {r.consent && <span className={s.fbConsent}>✅ 홍보 동의</span>}
+            </div>
             <div className={s.fbMeta}>
               <span className={s.fbName}>{r.child_name}</span>
               <span>{new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>

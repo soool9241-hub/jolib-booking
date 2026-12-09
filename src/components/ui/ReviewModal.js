@@ -28,6 +28,8 @@ export default function ReviewModal({ invite, onClose }) {
   const [children, setChildren] = useState([{ name: '', comment: '' }]);
   const [sending, setSending] = useState('');
   const [done, setDone] = useState(false);
+  // 후기·사진을 예약 페이지와 홍보에 써도 되는지 (선택)
+  const [consent, setConsent] = useState(false);
 
   const valid = media.length > 0 && children.every(c => c.name.trim() && c.comment.trim());
 
@@ -88,6 +90,7 @@ export default function ReviewModal({ invite, onClose }) {
         comment: c.comment.trim(),
         photo_path: (firstImage || uploaded[0]).path,
         media: uploaded,
+        consent,
       })));
       if (error) throw error;
       setDone(true);
@@ -162,6 +165,11 @@ export default function ReviewModal({ invite, onClose }) {
                   placeholder="오늘 비밀기지 만들기 어땠나요?" style={{ marginTop: 8 }} />
               </div>
             ))}
+
+            <label className={s.consent}>
+              <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
+              <span>후기와 사진을 조립공간 예약 페이지·홍보에 사용해도 괜찮아요 (선택){'\n'}이름은 김*정처럼 가려서 보여드려요</span>
+            </label>
 
             <button className={s.submit} disabled={!valid || !!sending} onClick={submit}>
               {sending || '🎁 VIP 대형 조립공간 체험 초대권 받기'}

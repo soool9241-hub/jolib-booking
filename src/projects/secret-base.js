@@ -3,6 +3,7 @@
 export const secretBase = {
   id: 'secret-base',
   name: '조립공간_남부시장',
+  reviewLabel: '남부시장 비밀기지 만들기',
   status: 'closed', // 'open' | 'closed' — 2026-12 크리스마스 행사 오픈하면서 종료. 예약 기록은 DB에 그대로 있음
 
   dates: [
