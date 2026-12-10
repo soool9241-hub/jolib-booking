@@ -48,7 +48,7 @@ serve(async (req) => {
     const payLabel = booking.payment === "transfer" ? "계좌이체" : "카드결제";
     const priceStr = (booking.total_price ?? 0).toLocaleString() + "원";
     const bankInfo = booking.payment === "transfer"
-      ? "\n\n💰 입금 계좌\n카카오뱅크 3333-06-4749542 임솔\n예약자명으로 입금해주세요!"
+      ? "\n\n💰 입금 계좌\n기업은행 056-108526-02-016 임세진\n예약자명으로 입금해주세요!"
       : "\n\n💳 현장에서 카드결제 해주세요!";
 
     const message =

@@ -32,7 +32,7 @@ export const christmasVillage = {
   unitLabel: '어린이 1명 + 보호자 1명',
   payments: ['transfer'], // 사전 계좌이체만 받는다
   freeEvery: 3,
-  bank: '카카오뱅크 3333-06-4749542 임솔',
+  bank: '기업은행 056-108526-02-016 임세진',
 
   // 브랜드 컬러: #B08A63 / #D86F3D / #F6F1E8 / #2E2621
   theme: {
