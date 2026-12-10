@@ -55,7 +55,9 @@ serve(async (req) => {
       `[조립공간] 예약 안내\n\n` +
       `📅 ${booking.date} ${booking.time}\n` +
       `👤 ${booking.name}님 (${booking.count}명)\n` +
-      `💵 ${payLabel} ${priceStr}` +
+      `💵 ${payLabel} ${priceStr}\n` +
+      `📍 달팽이아지트 펜션\n` +
+      `전북 완주군 소양면 해월신앙길 92` +
       bankInfo +
       `\n\n조립공간에서 만나요! 🧩`;
 
