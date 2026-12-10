@@ -3,6 +3,8 @@ import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 const SOLAPI_API_KEY = Deno.env.get("SOLAPI_API_KEY") ?? "";
 const SOLAPI_API_SECRET = Deno.env.get("SOLAPI_API_SECRET") ?? "";
 const SOLAPI_SENDER = Deno.env.get("SOLAPI_SENDER") ?? "";
+// 예약 알림을 받을 운영자 번호 (쉼표로 구분, Supabase 비밀 설정 ADMIN_PHONES. 코드에는 번호를 적지 않는다)
+const ADMIN_PHONES = (Deno.env.get("ADMIN_PHONES") ?? "").split(",").map((p) => p.replace(/[^0-9]/g, "")).filter(Boolean);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +31,20 @@ function generateSalt(length = 32): string {
   const array = new Uint8Array(length);
   crypto.getRandomValues(array);
   return Array.from(array, (b) => chars[b % chars.length]).join("");
+}
+
+async function sendSms(to: string, text: string) {
+  // Solapi HMAC-SHA256 인증
+  const date = new Date().toISOString();
+  const salt = generateSalt();
+  const signature = await generateSignature(date, salt, SOLAPI_API_SECRET);
+  const authHeader = `HMAC-SHA256 apiKey=${SOLAPI_API_KEY}, date=${date}, salt=${salt}, signature=${signature}`;
+  const res = await fetch("https://api.solapi.com/messages/v4/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: authHeader },
+    body: JSON.stringify({ message: { to: to.replace(/-/g, ""), from: SOLAPI_SENDER, text } }),
+  });
+  return await res.json();
 }
 
 serve(async (req) => {
@@ -61,31 +77,25 @@ serve(async (req) => {
       bankInfo +
       `\n\n조립공간에서 만나요! 🧩`;
 
-    // Solapi HMAC-SHA256 인증
-    const date = new Date().toISOString();
-    const salt = generateSalt();
-    const signature = await generateSignature(date, salt, SOLAPI_API_SECRET);
+    const kids = [1, 2, 3, 4, 5, 6]
+      .map((i) => String(booking[`children${i}`] ?? "").split("/")[0])
+      .filter(Boolean)
+      .join(", ");
+    const adminMessage =
+      `[조립공간] 새 예약 들어왔어요 🔔\n` +
+      `📅 ${booking.date} ${booking.time}\n` +
+      `👤 ${booking.name}님 · ${booking.phone}\n` +
+      `👧 어린이 ${booking.count}명${kids ? ` (${kids})` : ""}\n` +
+      `💵 ${payLabel} ${priceStr} (${booking.status ?? "입금대기"})`;
 
-    const authHeader = `HMAC-SHA256 apiKey=${SOLAPI_API_KEY}, date=${date}, salt=${salt}, signature=${signature}`;
+    // 손님 문자
+    const smsData = await sendSms(booking.phone, message);
+    // 운영자 알림 (실패해도 손님 문자 결과에는 영향 없음)
+    const adminResults = await Promise.all(
+      ADMIN_PHONES.map((to) => sendSms(to, adminMessage).catch((e) => ({ error: String(e) }))),
+    );
 
-    const smsRes = await fetch("https://api.solapi.com/messages/v4/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: authHeader,
-      },
-      body: JSON.stringify({
-        message: {
-          to: booking.phone.replace(/-/g, ""),
-          from: SOLAPI_SENDER,
-          text: message,
-        },
-      }),
-    });
-
-    const smsData = await smsRes.json();
-
-    return new Response(JSON.stringify({ success: true, data: smsData }), {
+    return new Response(JSON.stringify({ success: true, data: smsData, admins: adminResults.length }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
