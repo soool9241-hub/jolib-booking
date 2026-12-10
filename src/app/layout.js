@@ -23,6 +23,8 @@ const DESC = (OPEN && CURRENT.ogDescription) || '🧩 끼우고 · 쌓고 · 만
 const OG_IMAGE = (OPEN && CURRENT.ogImage) || '/og-image.jpg';
 
 export const metadata = {
+  // 휴대폰이 계좌번호를 전화번호로 알아보고 링크로 바꾸는 것을 막는다
+  formatDetection: { telephone: false },
   metadataBase: new URL('https://jorib.vercel.app'),
   title: TITLE,
   description: DESC,

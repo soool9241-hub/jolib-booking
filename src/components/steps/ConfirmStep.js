@@ -1,5 +1,6 @@
-import { BANK, INVITE, priceOf } from '@/lib/constants';
+import { INVITE, priceOf } from '@/lib/constants';
 import { fmt, slotRange } from '@/utils/helpers';
+import BankCopy from '../ui/BankCopy';
 import s from '../styles/ConfirmStep.module.css';
 
 export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
@@ -46,7 +47,7 @@ export default function ConfirmStep({ selDate, selTime, form, smsSent }) {
       {form.payment === 'transfer' && (
         <div className={s.bankBox}>
           <div className={s.bankTitle} style={{ color: '#F57F17' }}>🏦 입금 계좌 안내 (입금 시 예약 확정!)</div>
-          <div className={s.bankAccount}>{BANK}</div>
+          <BankCopy />
           <div style={{ fontSize: 14, color: '#333', marginBottom: 4 }}>입금 금액: <strong>{fmt(tp)}</strong></div>
           <div style={{ fontSize: 12, color: '#999' }}>예약자명으로 입금해주세요</div>
         </div>

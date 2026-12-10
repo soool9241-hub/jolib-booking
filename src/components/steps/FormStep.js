@@ -1,5 +1,6 @@
-import { MAX_PERSONS, PT, PC, PAYMENTS, GROUP_PRICE, FREE_EVERY, UNIT_LABEL, BANK, priceOf } from '@/lib/constants';
+import { MAX_PERSONS, PT, PC, PAYMENTS, GROUP_PRICE, FREE_EVERY, UNIT_LABEL, priceOf } from '@/lib/constants';
 import { fmt, fmtPhone, slotRange } from '@/utils/helpers';
+import BankCopy from '../ui/BankCopy';
 import s from '../styles/FormStep.module.css';
 
 export default function FormStep({ selDate, selTime, form, setForm, maxC, submitting, onReserve }) {
@@ -125,7 +126,8 @@ export default function FormStep({ selDate, selTime, form, setForm, maxC, submit
                 {free > 0 ? ` · ${free}명 무료 적용!` : ` (지금 ${form.count}명)`}
               </div>
             )}
-            <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>입금 계좌: {BANK}</div>
+            <div style={{ fontSize: 12, color: '#999', marginTop: 6 }}>입금 계좌</div>
+            <BankCopy compact />
           </div>
         </div>
       )}
