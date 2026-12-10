@@ -64,7 +64,7 @@ export const christmasVillage = {
         { label: '1', icon: '🏠', title: '상상하기 & 미니어처 만들기', desc: '산타집, 트리, 썰매를 떠올려요' },
         { label: '2', icon: '🏰', title: '커다란 조각으로 마을 만들기', desc: '친구들과 함께 비밀마을 완성' },
         { label: '3', icon: '👩‍👧', title: '엄마 초대 & 우리 마을 자랑', desc: '직접 만든 공간을 이야기해요' },
-        { label: '4', icon: '🧁', title: '크리스마스 다과 & 손동작 인터랙티브 놀이', desc: '함께 먹고 자유롭게 체험해요', highlight: true },
+        { label: '4', icon: '🧁', title: '크리스마스 다과 & 손동작 인터랙티브 놀이', desc: '함께 먹고 자유롭게 체험해요' },
       ],
     },
     info: [
